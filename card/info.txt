@@ -1,0 +1,4 @@
+# The launcher's text for this app (key and value lines)
+title MetalDore
+kind system
+text Commodore machines: the Commodore 64.

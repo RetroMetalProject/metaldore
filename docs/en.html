@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (c) 2026 David Crespo Tascón
+     MetalDore's guide, English. MetalDore only: the card, the launcher and the sections every app shares are in the
+     RetroMetal guide (RaspMetal's guides/retrometal/, on the launcher repository's Pages), linked from here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetalDore guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#top">METALDORE</a>
+  <span class="lang"><a class="on" href="en.html">English</a> <a href="es.html">Español</a></span>
+  <span class="stripes" aria-hidden="true"></span>
+</header>
+
+<main id="top">
+<h1 class="title">METALDORE</h1>
+<p class="lead">Commodore 64 emulator for the Raspberry Pi · version 0.5.0 beta</p>
+
+<nav class="toc">
+<ol>
+  <li><a href="#start">Quick start</a></li>
+  <li><a href="#need">What MetalDore needs</a></li>
+  <li><a href="#roms">The C64's ROMs</a></li>
+  <li><a href="#outer">The outer screen</a></li>
+  <li><a href="#play">Play</a></li>
+  <li><a href="#controls">Controls</a></li>
+  <li><a href="#menu">The menu during a game</a></li>
+  <li><a href="#settings">SETTINGS and ABOUT</a></li>
+  <li><a href="#trouble">Troubleshooting</a></li>
+  <li><a href="#credits">Credits and licences</a></li>
+</ol>
+</nav>
+
+<h2 id="start"><span class="n">1.</span> Quick start</h2>
+<p>MetalDore is one of the apps of RetroMetal, a card for the Raspberry Pi that starts into a menu, the launcher. The
+<a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a> explains the card and the launcher;
+in short:</p>
+<ol class="steps">
+  <li>Make a RetroMetal card: download the starter card and unzip it onto a FAT32 micro SD card
+  (<a href="https://retrometalproject.github.io/launcher/en.html#card">RetroMetal guide, 3</a>).</li>
+  <li>Start the Pi with it, with the network on: a cable, or Wi-Fi joined in NETWORK
+  (<a href="https://retrometalproject.github.io/launcher/en.html#network">5</a>).</li>
+  <li>In CATALOG, put the cursor on MetalDore and press <kbd>ENTER</kbd> twice
+  (<a href="https://retrometalproject.github.io/launcher/en.html#catalog">6</a>).</li>
+  <li>In APPS, start MetalDore. Without the C64's ROMs, GAMES says NO C64 ROMS: copy them into the card's
+  <code>C64/ROMS</code> folder (section 3).</li>
+  <li>Copy your games into <code>C64</code>. GAMES lists them: put the cursor on one and press <kbd>ENTER</kbd>
+  (section 5).</li>
+</ol>
+<p>MetalDore's FILES, INPUT and NETWORK sections, and the video rows of its SETTINGS, are the launcher's: the RetroMetal
+guide explains them.</p>
+
+<h2 id="need"><span class="n">2.</span> What MetalDore needs</h2>
+<ul>
+  <li>A <b>Raspberry Pi 3 Model B or B+</b>, a <b>Raspberry Pi 4 Model B</b>, a <b>Raspberry Pi 400</b> or a
+  <b>Raspberry Pi 5</b>. The Pi 4, 400 and 5 run VICE's cycle-exact C64, x64sc. The Pi 3 is slower, and runs VICE's
+  fast C64, x64.</li>
+  <li><b>The C64's ROMs</b>, as files: you supply them (section 3).</li>
+  <li>A <b>USB keyboard</b>: it is the C64's keyboard. <b>USB pads</b> are optional: they are the C64's
+  joysticks.</li>
+</ul>
+
+<h2 id="roms"><span class="n">3.</span> The C64's ROMs</h2>
+<p>The C64's ROMs are Commodore's, so they don't come with MetalDore: they are yours. MetalDore needs four files, named
+exactly so (VICE's names, without an extension), in the card's <code>C64/ROMS</code> folder:</p>
+<pre class="tree">C64/
+  ROMS/
+    kernal
+    basic
+    chargen
+    d1541II     <span class="c">the 1541-II disk drive's</span>
+    dos1541     <span class="c">the 1541's: optional</span></pre>
+<p>Without them, GAMES shows NO C64 ROMS in place of the list, with where they go. MetalDore makes the
+<code>C64/ROMS</code> folder for you.</p>
+<figure><img src="images/no-roms.png" alt="The NO C64 ROMS notice" width="1280" height="720">
+<figcaption>No ROMs yet: GAMES says where they go.</figcaption></figure>
+<ul>
+  <li>Copy them from a computer, with the card in its reader.</li>
+  <li>Or without taking the card out: through the file server
+  (<a href="https://retrometalproject.github.io/launcher/en.html#network">RetroMetal guide, 5.2</a>), or with
+  File Commander in FILES (<a href="https://retrometalproject.github.io/launcher/en.html#files">8</a>). GAMES then
+  looks again by itself.</li>
+</ul>
+<p><kbd>ENTER</kbd> in GAMES looks again. Once the four files are there, GAMES shows your games.</p>
+
+<h2 id="outer"><span class="n">4.</span> The outer screen</h2>
+<p>This is MetalDore's own screen, shown while no game is running. It has six sections across the top:</p>
+<ul>
+  <li><b>GAMES</b>: the C64's games on the card (section 5);</li>
+  <li><b>FILES</b>, <b>INPUT</b>, <b>NETWORK</b>: as in the launcher
+  (<a href="https://retrometalproject.github.io/launcher/en.html#files">RetroMetal guide, 8</a>,
+  <a href="https://retrometalproject.github.io/launcher/en.html#input">9</a> and
+  <a href="https://retrometalproject.github.io/launcher/en.html#network">5</a>); INPUT also has MetalDore's
+  JOYSTICK SWAP (6.2);</li>
+  <li><b>SETTINGS</b>: the picture and the sound (section 8);</li>
+  <li><b>ABOUT</b>: the version, the credits and a technical page (8.2).</li>
+</ul>
+<table class="keys">
+  <tr><th>Keyboard</th><th>Pad</th><th></th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>←</kbd> <kbd>→</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> <kbd>Tab</kbd></td><td>LB, RB</td><td>the previous or next section</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>d-pad up, down</td><td>move</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>d-pad left, right</td><td>in a list, a page; on a row shown &lt; value &gt;, change it</td></tr>
+  <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td></td><td>the first, the last</td></tr>
+  <tr><td><kbd>ENTER</kbd></td><td>A, Start</td><td>open a folder, or start a game</td></tr>
+  <tr><td><kbd>ESC</kbd>, <kbd>Backspace</kbd></td><td>B</td><td>up a folder</td></tr>
+</table>
+<p>The line at the foot of the screen shows the keys each section uses. At the top folder, <kbd>ESC</kbd> asks
+"ESC again: exit to the launcher".</p>
+
+<h2 id="play"><span class="n">5.</span> Play</h2>
+<h3>5.1 Your games</h3>
+<p>Copy your games onto the card, from a computer or through the file server. Best into <code>C64</code>, where GAMES
+opens; any other folder works too. GAMES lists these files:</p>
+<table class="keys">
+  <tr><th>File</th><th>What it is</th><th>How it starts</th></tr>
+  <tr><td><code>.prg</code></td><td>a program: one file, as the C64 saves it</td><td>put into memory, and RUN</td></tr>
+  <tr><td><code>.p00</code></td><td>a PRG with its C64 name</td><td>as a PRG</td></tr>
+  <tr><td><code>.t64</code></td><td>files taken off a tape</td><td>its first file, as a PRG</td></tr>
+  <tr><td><code>.tap</code></td><td>a tape's signal, pulse by pulse</td><td>PLAY and LOAD, at the tape's speed: minutes, as on a C64</td></tr>
+  <tr><td><code>.d64</code></td><td>a 1541 disk</td><td>LOAD"*",8,1: its first file in seconds</td></tr>
+  <tr><td><code>.g64</code></td><td>a 1541 disk bit by bit, its copy protection kept</td><td>as a D64</td></tr>
+  <tr><td><code>.crt</code></td><td>a cartridge</td><td>plugged in, and the C64 reset</td></tr>
+</table>
+<figure><img src="images/games.png" alt="GAMES" width="1280" height="720">
+<figcaption>GAMES in <code>C64/CRT</code>, a folder of cartridges. 1 SAVE: the game has a saved state (7.1).</figcaption></figure>
+<p>Put the cursor on a game and press <kbd>ENTER</kbd>. MetalDore starts it by itself, as the table says.</p>
+<figure><img src="images/game.png" alt="A game running: Bomb Jack's title" width="1280" height="720">
+<figcaption>Bomb Jack, started from GAMES.</figcaption></figure>
+<p>To leave a game, <kbd>F12</kbd> for the menu, then EXIT TO MENU (section 7).</p>
+
+<h3>5.2 Not yet</h3>
+<ul>
+  <li>Zips, D71 and D81 disks, and VICE's snapshots (<code>.vsf</code>) aren't opened yet. Unzip a zip on a computer
+  first.</li>
+  <li>Disk sides, disk swaps and the tape's buttons have no controls yet: a game that asks for another disk, or another
+  side, can't go on.</li>
+</ul>
+
+<h2 id="controls"><span class="n">6.</span> Controls</h2>
+<h3>6.1 The keyboard</h3>
+<p>The PC keyboard is the C64's, by the keys' positions. The keys are named here as on a US keyboard; on another, the
+key in the same place.</p>
+<table class="keys">
+  <tr><th>PC key</th><th>The C64's</th></tr>
+  <tr><td>Letters, digits, <kbd>Space</kbd>, <kbd>Shift</kbd></td><td>the same</td></tr>
+  <tr><td><kbd>ENTER</kbd></td><td>RETURN</td></tr>
+  <tr><td><kbd>-</kbd> <kbd>=</kbd> <kbd>[</kbd> <kbd>]</kbd></td><td>+ - @ *</td></tr>
+  <tr><td><kbd>;</kbd> <kbd>'</kbd></td><td>: ;</td></tr>
+  <tr><td>The key left of <kbd>ENTER</kbd> on a European keyboard (<kbd>#</kbd> on a UK one, <kbd>ç</kbd> on a Spanish one)</td><td>=</td></tr>
+  <tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd></td><td>the same</td></tr>
+  <tr><td><kbd>\</kbd></td><td>↑ (up arrow)</td></tr>
+  <tr><td><kbd>`</kbd></td><td>← (left arrow)</td></tr>
+  <tr><td><kbd>Insert</kbd></td><td>£</td></tr>
+  <tr><td><kbd>ESC</kbd></td><td>RUN/STOP</td></tr>
+  <tr><td><kbd>Tab</kbd></td><td>CTRL</td></tr>
+  <tr><td><kbd>Ctrl</kbd></td><td>C= (the Commodore key)</td></tr>
+  <tr><td><kbd>Backspace</kbd>, <kbd>Delete</kbd></td><td>INST/DEL</td></tr>
+  <tr><td><kbd>Home</kbd></td><td>CLR/HOME</td></tr>
+  <tr><td><kbd>→</kbd> <kbd>↓</kbd></td><td>the cursor keys</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>↑</kbd></td><td>the cursor keys with SHIFT</td></tr>
+  <tr><td><kbd>F1</kbd> <kbd>F3</kbd> <kbd>F5</kbd> <kbd>F7</kbd></td><td>the same</td></tr>
+  <tr><td><kbd>F2</kbd> <kbd>F4</kbd> <kbd>F6</kbd> <kbd>F8</kbd></td><td>F1, F3, F5, F7 with SHIFT, as on a C64</td></tr>
+  <tr><td>(none yet)</td><td>RESTORE</td></tr>
+  <tr><td><kbd>F12</kbd></td><td>MetalDore's menu (section 7); held 2 seconds, back to the launcher</td></tr>
+</table>
+<p><kbd>ESC</kbd> is the C64's RUN/STOP, so in a game it doesn't take you back: <kbd>F12</kbd> does.</p>
+
+<h3>6.2 Pads and JOYSTICK SWAP</h3>
+<p>USB pads are the C64's joysticks: player 1's pad on joystick port 2, player 2's on port 1. INPUT shows which pad is
+which player (<a href="https://retrometalproject.github.io/launcher/en.html#input">RetroMetal guide, 9</a>), and changes
+any pad's buttons (<a href="https://retrometalproject.github.io/launcher/en.html#input">9.1</a>).</p>
+<table class="keys">
+  <tr><th>Pad</th><th>The C64's</th></tr>
+  <tr><td>D-pad or left stick</td><td>the joystick</td></tr>
+  <tr><td>The bottom and left buttons (A and X on an Xbox pad)</td><td>fire</td></tr>
+  <tr><td>Home</td><td>MetalDore's menu</td></tr>
+  <tr><td>Select + Start held 1 second</td><td>back to the launcher</td></tr>
+</table>
+<p>Most games read port 2, some port 1. If the joystick does nothing, turn on <b>JOYSTICK SWAP</b>: <kbd>F12</kbd>,
+JOYSTICK SWAP, <kbd>←</kbd> <kbd>→</kbd> to <code>1 ↔ 2</code>. The pads then change ports. MetalDore remembers it for
+each game; a new game starts with <code>NO</code>. INPUT shows the row too, for the last game played.</p>
+<figure><img src="images/input.png" alt="INPUT with MetalDore's rows" width="1280" height="720">
+<figcaption>INPUT, with MetalDore's rows.</figcaption></figure>
+
+<h2 id="menu"><span class="n">7.</span> The menu during a game</h2>
+<p><kbd>F12</kbd> (a pad's Home) opens MetalDore's menu over the paused game; <kbd>F12</kbd> again, or CONTINUE, closes
+it. <kbd>↑</kbd> <kbd>↓</kbd> choose a row, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>ENTER</kbd> does it.</p>
+<figure><img src="images/menu.png" alt="The menu during a game" width="1280" height="720">
+<figcaption>The menu over Bomb Jack.</figcaption></figure>
+<table class="keys">
+  <tr><th>Row</th><th></th></tr>
+  <tr><td>CONTINUE</td><td>back to the game</td></tr>
+  <tr><td>SAVE STATE</td><td>saves the C64 in a slot (7.1)</td></tr>
+  <tr><td>LOAD STATE</td><td>loads it back (7.1)</td></tr>
+  <tr><td>VIDEO CROP</td><td>how many of the picture's lines show, on HDMI at 720p and 1080p (8.1)</td></tr>
+  <tr><td>VIDEO SCALING</td><td>how the picture is scaled to the display, on HDMI at 720p and 1080p (8.1)</td></tr>
+  <tr><td>TIMING</td><td>MACHINE: the C64's true speed and sound, but on a 60 Hz display the movement may judder.
+  VIDEO: smooth movement, but there the game runs faster, and its sound higher. The C64 here is a PAL C64, at 50 Hz:
+  on a 50 Hz video mode both are the same.</td></tr>
+  <tr><td>VIDEO MODE</td><td>the video mode, as in SETTINGS
+  (<a href="https://retrometalproject.github.io/launcher/en.html#settings">RetroMetal guide, 10.1</a>)</td></tr>
+  <tr><td>OSD</td><td>MetalDore's figures on the screen, on or off</td></tr>
+  <tr><td>BUTTONS</td><td>NORMAL or INVERT: swaps a pad's buttons 1 and 2</td></tr>
+  <tr><td>JOYSTICK SWAP</td><td><code>NO</code> or <code>1 ↔ 2</code>: the pads' ports the other way round, for this
+  game (6.2)</td></tr>
+  <tr><td>RESET</td><td>resets the C64: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
+  <tr><td>CONTROLS</td><td>the keys and the pads on the screen, in two pages, KEYBOARD and PADS (<kbd>←</kbd>
+  <kbd>→</kbd>)</td></tr>
+  <tr><td>EXIT TO MENU</td><td>back to the outer screen: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
+  <tr><td>EXIT TO LAUNCHER</td><td>back to the launcher: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
+</table>
+
+<h3>7.1 States</h3>
+<p>A state is the whole C64, and its disk drive, saved at a moment of the game. There are 35 slots, 1 to 9 and A to Z:
+on SAVE STATE, <kbd>←</kbd> <kbd>→</kbd> choose the slot, <kbd>ENTER</kbd> saves. The row says SAVED when the slot
+holds one. LOAD STATE, in the same slot, brings it back. GAMES shows how many states a game has (1 SAVE).</p>
+<p>A state is a file beside the game: <code>name.st1</code>, <code>name.st2</code> and so on. A state saved on a Pi 3
+doesn't load on a Pi 4, 400 or 5, nor the other way round: they run different C64s (section 2).</p>
+
+<h2 id="settings"><span class="n">8.</span> SETTINGS and ABOUT</h2>
+<p>MetalDore's SETTINGS has the launcher's video rows, VIDEO OUTPUT and VIDEO MODE
+(<a href="https://retrometalproject.github.io/launcher/en.html#settings">RetroMetal guide, 10</a>), and these of its
+own:</p>
+<table class="keys">
+  <tr><th>Row</th><th></th></tr>
+  <tr><td>VIDEO CROP</td><td>how many of the picture's lines show; on HDMI at 720p and 1080p (8.1)</td></tr>
+  <tr><td>VIDEO SCALING</td><td>AREA, HW 2X or INTEGER; on HDMI at 720p and 1080p (8.1)</td></tr>
+  <tr><td>TIMING</td><td>as in the menu (section 7)</td></tr>
+  <tr><td>AUDIO OUTPUT</td><td>on HDMI, the sound by HDMI or by the 3.5 mm JACK, on a Pi that has one. A display
+  without sound gets it on the jack. On composite the sound is always the jack's.</td></tr>
+  <tr><td>AUDIO GAIN</td><td>the volume. Above the default, "warning: audio may clip": the loudest sounds may
+  distort.</td></tr>
+  <tr><td>AUDIO CHANNELS</td><td>STEREO, or MONO: both sides mixed</td></tr>
+  <tr><td>LINK</td><td>for development; off on your card</td></tr>
+  <tr><td>RESTART</td><td>restarts the Pi, back into MetalDore: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
+  <tr><td>EXIT</td><td>back to the launcher: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
+  <tr><td>HIDDEN</td><td>the names kept out of the lists: the Pi's own files, and those listed in an
+  <code>ignore.txt</code> at the card's top level</td></tr>
+</table>
+<p><kbd>←</kbd> <kbd>→</kbd> change a row shown as &lt; value &gt;.</p>
+
+<h3>8.1 How the picture fills the display</h3>
+<p>The C64's picture is 352 pixels by 272 lines, its border included. On HDMI at 720p and 1080p two settings choose how
+it fills the display, in SETTINGS or in the menu during a game:</p>
+<ul>
+  <li><b>VIDEO CROP</b>: NONE shows all 272 lines; 270P, 256P, 240P (the default) and 216P show only that many of the
+  middle lines, larger. At 720p, 240P shows the middle 240 lines three times their size, the screen's whole
+  height.</li>
+  <li><b>VIDEO SCALING</b>: AREA fills the display's height, smoothly; HW 2X doubles the picture and lets the Pi scale it
+  to the display; INTEGER is the sharpest, every pixel the same whole number of the display's, inside a black
+  frame.</li>
+</ul>
+
+<h3>8.2 ABOUT</h3>
+<p>ABOUT shows MetalDore's version and build, its licence, its credits and where its source code is. <kbd>ENTER</kbd> shows a
+technical page about the Pi, and <kbd>ENTER</kbd> again goes back.</p>
+<figure><img src="images/about.png" alt="ABOUT" width="1280" height="720"></figure>
+<p>MetalDore is updated from the launcher's CATALOG
+(<a href="https://retrometalproject.github.io/launcher/en.html#catalog">RetroMetal guide, 6</a>). An update leaves
+<code>C64</code> as it is: your ROMs, your games, your states and your settings.</p>
+
+<h2 id="trouble"><span class="n">9.</span> Troubleshooting</h2>
+<p>For the picture, the network and the pads, see the
+<a href="https://retrometalproject.github.io/launcher/en.html#trouble">RetroMetal guide's troubleshooting</a>.</p>
+<table class="keys">
+  <tr><th>What happens</th><th>What to do</th></tr>
+  <tr><td>GAMES says "NO C64 ROMS"</td><td>Put the four files in <code>C64/ROMS</code>, named <code>kernal</code>,
+  <code>basic</code>, <code>chargen</code> and <code>d1541II</code>, without an extension; then <kbd>ENTER</kbd>
+  (section 3).</td></tr>
+  <tr><td>A game isn't in GAMES</td><td>MetalDore opens <code>.prg</code>, <code>.d64</code>, <code>.t64</code>,
+  <code>.g64</code>, <code>.crt</code>, <code>.tap</code> and <code>.p00</code>. Unzip a zip on a computer first
+  (5.2).</td></tr>
+  <tr><td>A disk game stays on a blank screen while loading</td><td>Some do. Try another copy of the game, a PRG or a
+  CRT, or tell us.</td></tr>
+  <tr><td>A tape takes minutes to load</td><td>Tapes load at the tape's speed, as on a C64. Another copy of the game, a
+  PRG, a disk or a CRT, starts faster.</td></tr>
+  <tr><td>A game asks for another disk, another side, or to rewind the tape</td><td>Not possible yet: disk sides, disk
+  swaps and the tape's buttons have no controls yet (5.2).</td></tr>
+  <tr><td>The joystick does nothing</td><td>The game may read the other port: <kbd>F12</kbd>, JOYSTICK SWAP (6.2).
+  In INPUT, check that the pad is player 1.</td></tr>
+  <tr><td><kbd>ESC</kbd> doesn't leave the game</td><td><kbd>ESC</kbd> is the C64's RUN/STOP. <kbd>F12</kbd> for the
+  menu; held 2 seconds, back to the launcher.</td></tr>
+  <tr><td>The music sounds different</td><td>MetalDore's C64 has the C64C's SID chip, the 8580. Music written for the
+  first C64s' SID, the 6581, sounds different on it, and some digitized speech is nearly silent.</td></tr>
+  <tr><td>A state doesn't load</td><td>States saved on a Pi 3 don't load on a Pi 4, 400 or 5, nor the other way round
+  (7.1).</td></tr>
+  <tr><td>A game stops responding</td><td><kbd>F12</kbd>, then RESET or EXIT TO MENU.</td></tr>
+  <tr><td>The picture is cut at the top and bottom</td><td>VIDEO CROP: NONE shows all of it (8.1).</td></tr>
+</table>
+
+<h2 id="credits"><span class="n">10.</span> Credits and licences</h2>
+<p>MetalDore © 2026 David Programa. It is free software under the GNU General Public License, version 3 or (at your
+option) any later version; its source code is at
+<a href="https://github.com/RetroMetalProject/metaldore">github.com/RetroMetalProject/metaldore</a>. The parts that are
+other people's, and their licences, are listed in its <code>LICENSES.md</code>.</p>
+<p>MetalDore stands on other people's work. Thank you.</p>
+<p>The emulation: <a href="https://vice-emu.sourceforge.io">VICE</a>, by the VICE team: the Commodore 64, its 1541
+drive, tapes and cartridges (VICE 3.3), with reSID by Dag Lem: the SID. <a href="https://github.com/randyrossi/bmc64">BMC64</a>,
+by Randy Rossi: VICE on bare-metal Raspberry Pi, whose copy of VICE and whose changes to it MetalDore starts from.</p>
+<p>The platform: <a href="https://github.com/rsta2/circle">Circle</a>, by Rene Stange: the bare-metal C++ environment
+for the Raspberry Pi it is built on, with ChaN's FatFs, the Pi 4's start code (Raspberry Pi Ltd and Stephen Warren) and
+the Wi-Fi driver ported from Plan 9; <a href="https://github.com/smuehlst/circle-stdlib">circle-stdlib</a>, by Stephan
+Mühlstrasser, with <a href="https://github.com/smuehlst/circle-newlib">newlib for Circle</a>: the C and C++ standard
+libraries; <a href="https://github.com/rsta2/hostap">hostap</a>, Circle's fork of Jouni Malinen's hostapd /
+wpa_supplicant: Wi-Fi; <a href="https://terminus-font.sourceforge.net">Terminus</a>, by Dimitar Zhekov, as Debian's
+console-setup ships it: the fonts on screen and on the file server's page;
+<a href="https://github.com/nayuki/QR-Code-generator">QR Code generator</a>, by Project Nayuki: the file server's QR
+code; the <a href="https://github.com/raspberrypi/firmware">Raspberry Pi firmware</a> and its device trees (built from
+<a href="https://github.com/raspberrypi/linux">Raspberry Pi's Linux</a>), by Raspberry Pi Ltd, which the release's zip
+carries.</p>
+<p>The C64's ROMs are Commodore's, and don't come with MetalDore. Commodore and Commodore 64 are trademarks of their
+owners; MetalDore is not affiliated with them. Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
+
+<footer>MetalDore 0.5.0 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
+</main>
+</body>
+</html>

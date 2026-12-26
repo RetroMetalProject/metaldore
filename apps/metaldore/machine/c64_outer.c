@@ -14,7 +14,7 @@ static const char *const s_Exts[] = {".prg", ".d64", ".t64", ".g64", ".crt", ".t
 static const emu_control_t s_Keyboard[] = {
 	{"The keys", "the C64's, by position"}, {"Esc", "RUN/STOP"}, {"Tab", "CTRL"}, {"Ctrl", "C="},
 	{"Backspace", "INST/DEL"}, {"Home", "CLR/HOME"}, {"Left, Up", "the cursor keys shifted"},
-	{"F12", "this menu"}, {"F12 held 2 s", "the launcher"}, {0, 0}};
+	{"F11", "the OSD"}, {"F12", "this menu"}, {"F12 held 2 s", "the launcher"}, {0, 0}};
 static const emu_control_t s_Pads[] = {
 	{"D-pad, left stick", "joystick"}, {"South, West", "fire"}, {"First pad", "port 2"}, {"Second pad", "port 1"},
 	{"JOYSTICK SWAP", "the other way round"},

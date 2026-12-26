@@ -10,7 +10,7 @@ from the project's signed [catalog](https://github.com/RetroMetalProject/catalog
 and `d1541II` (VICE's names) in the card's `C64/ROMS/`; until they are there, MetalDore says so. Commodore and
 Commodore 64 are trademarks of their owners; MetalDore is not affiliated with them.
 
-This is the source of MetalDore 0.5.0.1 beta (build `cbab8f66`, shown in its ABOUT).
+This is the source of MetalDore 0.5.0.2 beta (build `bfa98df8`, shown in its ABOUT).
 
 MetalDore is free software under the GNU General Public License, version 3 or (at your option) any later version
 (`COPYING`). The parts that are other people's, and their licences, are listed in `LICENSES.md`; `NOTICE` dates our
@@ -42,7 +42,7 @@ for the Raspberry Pi 4 Model B and 400 and `kernel_2712.img` for the Raspberry P
 Pi 4's start code (Circle's `boot/armstub`). `release.py` packs them into `out/release/`, one zip for every model as
 the catalog offers it (MetalDore's folder on a RETROMETAL card, `APPS/metaldore/`), with `SHA256SUMS`.
 
-**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.0.1-beta`), in these steps and publishes the
+**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.0.2-beta`), in these steps and publishes the
 zip. Built with the same toolchain, in any folder without spaces in its path, the kernels are byte-identical to the
 release's.
 

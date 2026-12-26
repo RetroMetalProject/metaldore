@@ -1789,7 +1789,7 @@ void CEmuKernel::BuildMenu (void)
 			if (!(nCaps & EMU_CAP_NMI)) continue;
 			pLabel = "NMI";		bValue = false;	break;
 		case MenuDrive:
-			if (!(nCaps & EMU_CAP_NMI)) continue;
+			if (!(nCaps & EMU_CAP_DRIVE)) continue;
 			pLabel = "DRIVE";	bValue = false;	break;
 		case MenuExit:
 			if (m_bStandalone) continue;		// RaspMetal: no launcher to go back to
@@ -2178,7 +2178,7 @@ void CEmuKernel::HandleKey (unsigned nKey)
 	switch (m_State)
 	{
 	case StateGame:
-		if (nKey == RMKeyF1 + 10 && !m_pMachine->fkeys_own)	// RaspMetal: F11, the OSD (fkeys_own: the machine's)
+		if (nKey == RMKeyF1 + 10 && (!m_pMachine->fkeys_own || m_pMachine->f11_osd))	// RaspMetal: F11, the OSD (fkeys_own: the machine's)
 		{
 			SetOsd (!m_bOsd);
 			return;

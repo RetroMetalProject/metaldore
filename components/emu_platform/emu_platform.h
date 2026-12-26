@@ -206,9 +206,11 @@ typedef struct {
     // RaspMetal (METALZX and METALCPC): F1 to F11 are the machine's (ESPectrum's and CPCESP's own keys): the
     // platform's F6 VIDEO CROP, F7 VIDEO SCALING and F11 OSD shortcuts are off in a game (the menu's rows stay)
     bool fkeys_own;
+    // RaspMetal (METALCOUPE): with fkeys_own, F11 still the platform's OSD (the SAM has F0 to F9 only)
+    bool f11_osd;
 } emu_machine_t;
 
-enum { EMU_CAP_STATES = 1, EMU_CAP_RESET_KINDS = 2, EMU_CAP_NMI = 4 };
+enum { EMU_CAP_STATES = 1, EMU_CAP_RESET_KINDS = 2, EMU_CAP_NMI = 4, EMU_CAP_DRIVE = 8 };
 enum { EMU_BUTTON_NMI, EMU_BUTTON_DRIVE, EMU_BUTTON_SOFT_RESET, EMU_BUTTON_HARD_RESET };
 
 #define EMU_RGB_W      352              // RaspMetal: the widest 32-bit game (rgb32): METALZX's PAL picture, 352

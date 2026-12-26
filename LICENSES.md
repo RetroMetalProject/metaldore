@@ -1,6 +1,6 @@
 # Licences
 
-MetalDore 0.5.0.1 beta, build cbab8f66. Everything here not listed below is MetalDore's own: **GPL-3.0-or-later**,
+MetalDore 0.5.0.2 beta, build bfa98df8. Everything here not listed below is MetalDore's own: **GPL-3.0-or-later**,
 Copyright (c) 2026 David Crespo Tascón (`COPYING`).
 
 | Path | Licence | Notes |

@@ -590,8 +590,9 @@ const emu_machine_t C64_MACHINE = {
     .exts = EXTS,
     .ui = &emu_outer_ui,                // every machine's own screens
     .outer = &c64_outer,
-    .fkeys_own = true,                  // F1 to F8 the C64's in a game: not the platform's F6 crop, F7 scaling, F11 OSD
+    .fkeys_own = true,                  // F1 to F8 the C64's in a game: not the platform's F6 crop, F7 scaling
                                         // (their menu rows stay)
+    .f11_osd = true,                    // F11 the OSD: the C64 has no F9 to F12
     .pitch = C64_PITCH,
     .overdraw = 0,
     .guard = 0,

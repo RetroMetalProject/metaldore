@@ -583,7 +583,22 @@ static void stat(char *out, size_t n)
              s_frame_us, s_frame_max_us, s_nonzero, (unsigned)s_rgb[14], s_warp_frames);
 }
 
+// the four ROMs VICE needs, fetched from the catalog when the card lacks one (emu_platform, once a boot)
+static const char *files_wanted(void)
+{
+    static const char *const ROMS[] = {"kernal", "basic", "chargen", "d1541II"};
+    for (unsigned i = 0; i < sizeof(ROMS) / sizeof(ROMS[0]); i++) {
+        char path[32];
+        snprintf(path, sizeof path, "/C64/ROMS/%s", ROMS[i]);
+        FILE *f = fopen(path, "rb");
+        if (f == 0) return "DOWNLOADING THE C64 ROMS";
+        fclose(f);
+    }
+    return NULL;
+}
+
 const emu_machine_t C64_MACHINE = {
+    .files_wanted = files_wanted, .files_done = "C64 ROMs downloaded",
     .id = "metaldore",                  // METALDORE; the machine's own names stay C64
     .title = "C64",
     .dir = "C64",

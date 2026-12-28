@@ -19,7 +19,7 @@
 
 <main id="top">
 <h1 class="title">METALDORE</h1>
-<p class="lead">Commodore 64 emulator for the Raspberry Pi · version 0.5.0.2 beta</p>
+<p class="lead">Commodore 64 emulator for the Raspberry Pi · version 0.5.0.3 beta</p>
 
 <nav class="toc">
 <ol>
@@ -47,8 +47,8 @@ in short:</p>
   (<a href="https://retrometalproject.github.io/launcher/en.html#network">5</a>).</li>
   <li>In CATALOG, put the cursor on MetalDore and press <kbd>ENTER</kbd> twice
   (<a href="https://retrometalproject.github.io/launcher/en.html#catalog">6</a>).</li>
-  <li>In APPS, start MetalDore. Without the C64's ROMs, GAMES says NO C64 ROMS: copy them into the card's
-  <code>C64/ROMS</code> folder (section 3).</li>
+  <li>In APPS, start MetalDore. With a network it downloads the C64's ROMs the first time; without one, GAMES says
+  NO C64 ROMS: copy them into the card's <code>C64/ROMS</code> folder (section 3).</li>
   <li>Copy your games into <code>C64</code>. GAMES lists them: put the cursor on one and press <kbd>ENTER</kbd>
   (section 5).</li>
 </ol>
@@ -60,14 +60,16 @@ guide explains them.</p>
   <li>A <b>Raspberry Pi 3 Model B or B+</b>, a <b>Raspberry Pi 4 Model B</b>, a <b>Raspberry Pi 400</b> or a
   <b>Raspberry Pi 5</b>. The Pi 4, 400 and 5 run VICE's cycle-exact C64, x64sc. The Pi 3 is slower, and runs VICE's
   fast C64, x64.</li>
-  <li><b>The C64's ROMs</b>, as files: you supply them (section 3).</li>
+  <li><b>The C64's ROMs</b>, as files: downloaded with a network, or supplied by you (section 3).</li>
   <li>A <b>USB keyboard</b>: it is the C64's keyboard. <b>USB pads</b> are optional: they are the C64's
   joysticks.</li>
 </ul>
 
 <h2 id="roms"><span class="n">3.</span> The C64's ROMs</h2>
-<p>The C64's ROMs are Commodore's, so they don't come with MetalDore: they are yours. MetalDore needs four files, named
-exactly so (VICE's names, without an extension), in the card's <code>C64/ROMS</code> folder:</p>
+<p>The C64's ROMs are Commodore's, so they don't come inside MetalDore. <b>With a network</b> (cable or Wi-Fi), MetalDore
+downloads them by itself the first time it starts: DOWNLOADING THE C64 ROMS for a moment (<kbd>ESC</kbd> stops it), then C64 ROMs
+downloaded and your games. <b>Without one,</b> you copy them. MetalDore needs four files, named exactly so (VICE's names,
+without an extension), in the card's <code>C64/ROMS</code> folder:</p>
 <pre class="tree">C64/
   ROMS/
     kernal
@@ -75,10 +77,10 @@ exactly so (VICE's names, without an extension), in the card's <code>C64/ROMS</c
     chargen
     d1541II     <span class="c">the 1541-II disk drive's</span>
     dos1541     <span class="c">the 1541's: optional</span></pre>
-<p>Without them, GAMES shows NO C64 ROMS in place of the list, with where they go. MetalDore makes the
-<code>C64/ROMS</code> folder for you.</p>
+<p>Without them and without a network, GAMES shows NO C64 ROMS in place of the list, with where they go. MetalDore makes
+the <code>C64/ROMS</code> folder for you.</p>
 <figure><img src="images/no-roms.png" alt="The NO C64 ROMS notice" width="1280" height="720">
-<figcaption>No ROMs yet: GAMES says where they go.</figcaption></figure>
+<figcaption>No ROMs and no network yet: GAMES says where they go.</figcaption></figure>
 <ul>
   <li>Copy them from a computer, with the card in its reader.</li>
   <li>Or without taking the card out: through the file server
@@ -317,7 +319,7 @@ carries.</p>
 <p>The C64's ROMs are Commodore's, and don't come with MetalDore. Commodore and Commodore 64 are trademarks of their
 owners; MetalDore is not affiliated with them. Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
 
-<footer>MetalDore 0.5.0.2 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
+<footer>MetalDore 0.5.0.3 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
 </main>
 </body>
 </html>

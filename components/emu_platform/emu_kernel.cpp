@@ -167,6 +167,47 @@ extern "C" bool emu_mouse (int *dx, int *dy, int *wheel, unsigned *buttons)
 	return s_pInput->GetMouse (dx, dy, wheel, buttons);
 }
 
+// RaspMetal: a pad with its analog controls (see emu_platform.h). The left stick and the buttons as GetPad
+// gives them (what is held in a pad's first seconds masked), the rest as the TEST shows it
+extern "C" bool emu_pad_analog (int player, emu_analog_t *pad)
+{
+	static const struct { u32 nFrom; uint32_t nTo; } Map[] =
+	{
+		{GamePadButtonA, EMU_ANALOG_A}, {GamePadButtonB, EMU_ANALOG_B}, {GamePadButtonX, EMU_ANALOG_X},
+		{GamePadButtonY, EMU_ANALOG_Y}, {GamePadButtonLB, EMU_ANALOG_LB}, {GamePadButtonRB, EMU_ANALOG_RB},
+		{GamePadButtonSelect, EMU_ANALOG_SELECT}, {GamePadButtonStart, EMU_ANALOG_START},
+		{GamePadButtonL3, EMU_ANALOG_L3}, {GamePadButtonR3, EMU_ANALOG_R3}, {GamePadButtonUp, EMU_ANALOG_UP},
+		{GamePadButtonDown, EMU_ANALOG_DOWN}, {GamePadButtonLeft, EMU_ANALOG_LEFT},
+		{GamePadButtonRight, EMU_ANALOG_RIGHT},
+	};
+	unsigned nButtons;
+	int x, y;
+	TRMPadState State;
+	if (!s_pInput->GetPad (player, &nButtons, &x, &y) || !s_pInput->GetPadInfo (player, 0, &State))
+	{
+		return false;
+	}
+	pad->lx = (int8_t) x;
+	pad->ly = (int8_t) y;
+	pad->rx = (int8_t) State.nRX;
+	pad->ry = (int8_t) State.nRY;
+	pad->lt = (uint8_t) State.nLT;
+	pad->rt = (uint8_t) State.nRT;
+	pad->buttons = 0;
+	for (const auto &M : Map) if (nButtons & M.nFrom) pad->buttons |= M.nTo;
+	return true;
+}
+
+extern "C" bool emu_pad_rumble (int player, unsigned ms)
+{
+	return s_pInput->Rumble (player, ms);
+}
+
+extern "C" bool emu_pad_rumble_weak (int player, unsigned ms)
+{
+	return s_pInput->Rumble (player, ms, TRUE);
+}
+
 // RaspMetal (zepto8): this boot's display rate (see emu_platform.h)
 extern "C" int emu_display_hz (void)
 {
@@ -175,6 +216,13 @@ extern "C" int emu_display_hz (void)
 
 // RaspMetal: whether the frame being run is shown (see emu_platform.h; RunFrame sets it)
 static boolean s_bFrameShown = TRUE;
+
+static unsigned s_nDrawUsLately = 4000;		// up at once, down slowly (RunFrame)
+
+extern "C" unsigned emu_draw_us (void)
+{
+	return s_nDrawUsLately;
+}
 
 extern "C" bool emu_frame_shown (void)
 {
@@ -248,7 +296,7 @@ static unsigned NextHDMIMode (unsigned i, int nDelta)
 
 // RaspMetal: the scale drawn, for `emu` (TEmuScale's order)
 static const char *const s_GameScaleLabel[] = {"X3", "4:3", "NATIVE", "SHARP", "TV", "WHOLE", "CROP 240P", "INTEGER",
-						"AREA", "HW 2X", "2X", "FIT"};	// AREA: once FILTERED
+						"AREA", "HW 2X", "2X", "FIT", "4:3", "4:3", "4:3"};	// AREA: once FILTERED
 // RaspMetal: the PICTURE row's values, in order: a machine with a pixel shape, and the others;
 // a machine taller than 240 rows
 static const TEmuScale s_ShapeScales[] = {EmuScaleShape, EmuScaleWhole, EmuScale43};
@@ -301,13 +349,14 @@ enum TMenuItem { MenuContinue, MenuSave, MenuLoad, MenuPicture, MenuPixels, Menu
 		 MenuPalette, MenuSetting, MenuGames, MenuReset, MenuExit, MenuNmi, MenuDrive, MenuOutput, MenuControls, MenuOsd,
 		 MenuCrop,
 		 MenuSetting2, MenuSetting3, MenuSetting4,	// RaspMetal: the machine's rows after the first
+		 MenuDisc,					// METALSTATION
 		 MenuCount };
 // The rows' order: every machine's; RaspMetal (114): a machine with its own screens (MetalNext's) has NMI,
 // RESET, DRIVE, then GAMES as EXIT TO MENU
-static const int s_MenuOrder[] = {MenuContinue, MenuSave, MenuLoad, MenuCrop, MenuPicture, MenuPixels, MenuTiming, MenuOutput,
+static const int s_MenuOrder[] = {MenuContinue, MenuSave, MenuLoad, MenuDisc, MenuCrop, MenuPicture, MenuPixels, MenuTiming, MenuOutput,
 				  MenuVideo, MenuOsd, MenuButtons, MenuPalette, MenuSetting, MenuSetting2, MenuSetting3,
 				  MenuSetting4, MenuGames, MenuReset, MenuExit};
-static const int s_UIMenuOrder[] = {MenuContinue, MenuSave, MenuLoad, MenuCrop, MenuPicture, MenuPixels, MenuTiming, MenuVideo,
+static const int s_UIMenuOrder[] = {MenuContinue, MenuSave, MenuLoad, MenuDisc, MenuCrop, MenuPicture, MenuPixels, MenuTiming, MenuVideo,
 				    MenuOsd, MenuButtons, MenuPalette, MenuSetting, MenuSetting2, MenuSetting3, MenuSetting4, MenuNmi,
 				    MenuReset, MenuDrive, MenuControls, MenuGames, MenuExit};		// RaspMetal: CONTROLS above EXIT TO MENU
 
@@ -396,6 +445,8 @@ private:
 	void SaveBattery (boolean bForce);
 	char StateChar (int nSlot) const	{ return nSlot <= 9 ? '0' + nSlot : 'A' + nSlot - 10; }
 	std::string Path (const TGameFile &rGame, const char *pSuffix) const;	// beside the game
+	std::string OwnFile (const char *pName) const;	// RaspMetal
+	const char *StateExt (void) const;
 	int StartPath (const std::string &rPath);	// RaspMetal: a game anywhere on the card, started; -1: not
 	void BuildEntries (void);
 	TEmuUIFrame UIFrame (unsigned nBuffer);		// RaspMetal: what the machine's screens draw into
@@ -418,6 +469,16 @@ private:
 	void PushSound (unsigned nOutFrames);
 	void Redraw (void);
 	void WaitFrame (void);
+	void ResizePicture (const TEmuGame &G, unsigned nBack);	// RaspMetal: the HVS's picture at this frame's size
+	int m_nGameHeight = 0, m_nPictureW = 0, m_nPictureH = 0;	// its size as the HVS shows it
+	int m_nDisc = -1;					// METALSTATION: the DISC row's choice, -1 the one in
+	std::string DiscAsk (void)				// the row's question while another is chosen
+	{
+		int nNow = 0;
+		return m_pMachine->discs != 0 && m_pMachine->discs (&nNow) > 1 && m_nDisc >= 0 && m_nDisc != nNow
+		       ? "ENTER: insert disc " + std::to_string (m_nDisc + 1) : std::string ();
+	}
+	int m_nPictureOf[2] = {0, 0};				// the Pi 5's: each list's size (w << 16 | h)
 	void UpdateFrameBuffer (void);		// RaspMetal: HW 2X's own frame size
 	void SetFrameBuffer (unsigned nWidth, unsigned nHeight);
 	// RaspMetal: a drawn frame shown: the virtual offset (it takes effect at the refresh); on the Pi 5, whose
@@ -589,6 +650,7 @@ private:
 	unsigned		m_nCardChanges;		// File Commander's runs (the file server's count adds to it)
 	unsigned		m_nNetRestart;		// passes left before a network change restarts (its message read)
 	boolean			m_bNetRestart;
+	boolean			m_bFilesTried;		// the catalog's files asked for, once a boot
 
 	// timing and sound
 	u64			m_nLastVSync;
@@ -730,6 +792,7 @@ CEmuKernel::CEmuKernel (const emu_machine_t *pMachine)
 	m_nCardChanges (0),
 	m_nNetRestart (0),
 	m_bNetRestart (FALSE),
+	m_bFilesTried (FALSE),
 	m_nLastVSync (0),
 	m_nPeriodUs (16667),
 	m_nVSyncs (0),
@@ -938,7 +1001,8 @@ boolean CEmuKernel::Initialize (void)
 	ResetChoices ();				// VIDEO's and OUTPUT's rows: this boot's (the standard shown, after ApplyAtBoot)
 
 	// the machine's framebuffer: 240 rows, plus its guard
-	const size_t nBytes = (size_t) m_pMachine->pitch * ScreenRows (m_pMachine) + m_pMachine->guard;
+	const size_t nBytes = (size_t) m_pMachine->pitch * (m_pMachine->picture_size != 0 ? m_pMachine->picture_max_h
+							 : ScreenRows (m_pMachine)) + m_pMachine->guard;
 	s_pFrame = (uint8_t *) calloc (1, nBytes);
 	if (s_pFrame == 0)
 	{
@@ -954,6 +1018,18 @@ boolean CEmuKernel::Initialize (void)
 	return TRUE;
 }
 
+// RaspMetal: a machine that shares its folder keeps its own files under its own names
+std::string CEmuKernel::OwnFile (const char *pName) const
+{
+	return std::string (m_pMachine->dir) + "/" + 
+	       (m_pMachine->outer != 0 && m_pMachine->outer->file_prefix != 0 ? m_pMachine->outer->file_prefix : "") + pName;
+}
+
+const char *CEmuKernel::StateExt (void) const
+{
+	return m_pMachine->outer != 0 && m_pMachine->outer->state_ext != 0 ? m_pMachine->outer->state_ext : ".st";
+}
+
 std::string CEmuKernel::Path (const TGameFile &rGame, const char *pSuffix) const
 {
 	return (rGame.Dir.empty () ? std::string () : rGame.Dir + "/") + rGame.Name + pSuffix;
@@ -961,7 +1037,7 @@ std::string CEmuKernel::Path (const TGameFile &rGame, const char *pSuffix) const
 
 void CEmuKernel::LoadSettings (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/settings.txt").c_str (), "r");
+	FILE *pFile = fopen (OwnFile ("settings.txt").c_str (), "r");
 	if (pFile == 0)
 	{
 		ApplySound ();
@@ -1062,7 +1138,7 @@ boolean CEmuKernel::SoundOnJack (void) const
 
 void CEmuKernel::SaveSettings (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/settings.txt").c_str (), "w");
+	FILE *pFile = fopen (OwnFile ("settings.txt").c_str (), "w");
 	if (pFile == 0)
 	{
 		return;
@@ -1165,7 +1241,7 @@ void CEmuKernel::Scan (void)
 			{
 				const std::string Suffix = rOther.substr (Game.Name.size ());
 				Game.bSave |= Suffix == ".sav";
-				Game.nStates += Suffix.compare (0, 3, ".st") == 0 ? 1 : 0;
+				Game.nStates += Suffix.compare (0, 3, StateExt ()) == 0 ? 1 : 0;
 			}
 		}
 		m_Games.push_back (Game);
@@ -1318,7 +1394,8 @@ boolean CEmuKernel::Load (unsigned nGame)
 						 rGame.Ext.c_str ());
 		if (nTaken != ESP_OK && nTaken != ESP_ERR_NOT_SUPPORTED)
 		{
-			m_Message = "Not a game for this machine: " + rGame.Name;
+			const char *pWhy = m_pMachine->load_error != 0 ? m_pMachine->load_error () : 0;	// METALSTATION: as load's, below
+			m_Message = pWhy != 0 ? std::string (pWhy) : "Not a game for this machine: " + rGame.Name;
 			return FALSE;
 		}
 	}
@@ -1349,7 +1426,8 @@ boolean CEmuKernel::Load (unsigned nGame)
 		{
 			free (m_pRom);
 			m_pRom = 0;
-			m_Message = "Not a game for this machine: " + rGame.Name;
+			const char *pWhy = m_pMachine->load_error != 0 ? m_pMachine->load_error () : 0;	// RaspMetal
+			m_Message = pWhy != 0 ? std::string (pWhy) : "Not a game for this machine: " + rGame.Name;
 			return FALSE;
 		}
 	}
@@ -1571,10 +1649,15 @@ void CEmuKernel::RunFrame (void)
 	const unsigned nBack = 1 - m_nShown;
 	// RaspMetal: a game that changes its width gets its bars again (X3: 768 and 960)
 	const TEmuGame G = Game ();
-	if (G.nWidth != m_nGameWidth)
+	if (G.nWidth != m_nGameWidth || (m_pMachine->picture_size != 0 && G.nHeight != m_nGameHeight))
 	{
 		m_nGameWidth = G.nWidth;
+		m_nGameHeight = G.nHeight;
 		m_nBars = 2;
+	}
+	if (m_pMachine->picture_size != 0 && m_nFrameScale == 1)
+	{
+		ResizePicture (G, nBack);
 	}
 	const u64 nDrawStart = CTimer::GetClockTicks64 ();
 	if (m_nFrameScale == 1)			// RaspMetal: the Pi 3's and 4's INTEGER: the frame as it is, the HVS scales it
@@ -1589,6 +1672,7 @@ void CEmuKernel::RunFrame (void)
 	const unsigned nDrawUs = (unsigned) (CTimer::GetClockTicks64 () - nDrawStart);	// RaspMetal
 	m_nDrawUsSum += nDrawUs;
 	m_nDraws++;
+	s_nDrawUsLately = nDrawUs > s_nDrawUsLately ? nDrawUs : s_nDrawUsLately - (s_nDrawUsLately - nDrawUs) / 16;
 	if (nDrawUs > m_nDrawUsMax)
 	{
 		m_nDrawUsMax = nDrawUs;
@@ -1655,7 +1739,7 @@ void CEmuKernel::RememberRow (int k)
 void CEmuKernel::LoadGameRows (void)
 {
 	m_GameRows.clear ();
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/games.txt").c_str (), "r");
+	FILE *pFile = fopen (OwnFile ("games.txt").c_str (), "r");
 	if (pFile == 0) return;
 	char Line[400];
 	while (fgets (Line, sizeof Line, pFile) != 0 && m_GameRows.size () < 4000)
@@ -1670,7 +1754,7 @@ void CEmuKernel::LoadGameRows (void)
 
 void CEmuKernel::SaveGameRows (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/games.txt").c_str (), "w");
+	FILE *pFile = fopen (OwnFile ("games.txt").c_str (), "w");
 	if (pFile == 0) return;
 	fprintf (pFile, "# RetroMetal emu_platform: the games' own rows: row value path\n");
 	for (const TGameRow &r : m_GameRows) fprintf (pFile, "%d %d %s\n", r.nRow + 1, r.nValue, r.Path.c_str ());
@@ -1722,7 +1806,7 @@ void CEmuKernel::BuildMenu (void)
 				if (m_nLoaded >= 0)
 				{
 					FILE *pState = fopen (Path (m_Games[m_nLoaded],
-							std::string (".st").append (1, StateChar (m_nSlot)).c_str ()).c_str (), "rb");
+							std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ()).c_str (), "rb");
 					m_bStateThere = pState != 0;
 					if (pState != 0)
 					{
@@ -1765,8 +1849,17 @@ void CEmuKernel::BuildMenu (void)
 		case MenuOutput:			// RaspMetal
 			pLabel = "VIDEO OUTPUT";	m_Values[item] = OutputLabel (m_OutputPending);	break;	// once OUTPUT
 		case MenuButtons:
-			if (m_pMachine->frame6 != 0) continue;	// RaspMetal: six buttons, laid out
+			if (m_pMachine->frame6 != 0 || m_pMachine->picture_size != 0) continue;	// RaspMetal: six buttons, laid out; METALSTATION's own pads
 			pLabel = "BUTTONS";	m_Values[item] = m_bInvert ? "INVERT" : "NORMAL";	break;
+		case MenuDisc:			// METALSTATION
+		{
+			int nNow = 0;
+			const int n = m_pMachine->discs != 0 && m_nLoaded >= 0 ? m_pMachine->discs (&nNow) : 0;
+			if (n < 2) continue;
+			m_nDisc = m_nDisc < 0 || m_nDisc >= n ? nNow : m_nDisc;
+			snprintf (Buffer, sizeof Buffer, "%d of %d", m_nDisc + 1, n);
+			pLabel = "DISC";	m_Values[item] = Buffer;	break;
+		}
 		case MenuPalette:
 			if (m_pMachine->palettes < 2) continue;
 			pLabel = "PALETTE";	m_Values[item] = m_pMachine->palette_label (s_nPalette);	break;
@@ -1821,6 +1914,14 @@ void CEmuKernel::MenuChange (int nDelta)
 	case MenuOsd:		SetOsd (!m_bOsd);							return;
 	case MenuPixels:	m_bSharp = !m_bSharp;	m_nBars = 2;					break;
 	case MenuVideo:		StepVideo (nDelta);	return;		// Enter switches
+	case MenuDisc:			// Enter inserts it
+	{
+		int nNow = 0;
+		const int n = m_pMachine->discs (&nNow);
+		m_nDisc = ((m_nDisc + nDelta) % n + n) % n;
+		m_bDirty = TRUE;
+		return;
+	}
 	case MenuPalette:
 		s_nPalette = (s_nPalette + nDelta + m_pMachine->palettes) % m_pMachine->palettes;
 		for (int i = 0; i < 256; i++) s_Lut[i] = Colour ((uint8_t) i);
@@ -1866,11 +1967,30 @@ boolean CEmuKernel::MenuDo (void)
 		m_State = StateGame;
 		m_nBars = 2;
 		break;
+	case MenuDisc:
+	{
+		int nNow = 0;
+		m_pMachine->discs (&nNow);
+		if (m_nDisc == nNow) break;
+		if (m_pMachine->insert_disc (m_nDisc))
+		{
+			m_Note.clear ();
+			m_State = StateGame;
+			m_nBars = 2;
+			m_nLastVSync = 0;	// its time is not late frames
+		}
+		else
+		{
+			m_Note = "The disc can't be read";
+		}
+		m_nDisc = -1;
+		break;
+	}
 	case MenuSave:
 	{
 		m_nStateChecked = -1;		// RaspMetal: the file now there
 
-		const std::string File = Path (m_Games[m_nLoaded], std::string (".st").append (1, StateChar (m_nSlot)).c_str ());
+		const std::string File = Path (m_Games[m_nLoaded], std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ());
 		const int nResult = m_pMachine->state_save (File.c_str ());
 		const boolean bOK = nResult == 0;
 		// RaspMetal: ESP_ERR_NOT_SUPPORTED, no states for this game (MetalNext's full mode)
@@ -1881,7 +2001,7 @@ boolean CEmuKernel::MenuDo (void)
 	}
 	case MenuLoad:
 	{
-		const std::string File = Path (m_Games[m_nLoaded], std::string (".st").append (1, StateChar (m_nSlot)).c_str ());
+		const std::string File = Path (m_Games[m_nLoaded], std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ());
 		const int nResult = m_pMachine->state_load (File.c_str ());
 		const boolean bOK = nResult == 0;
 		if (bOK)
@@ -1964,6 +2084,10 @@ boolean CEmuKernel::MenuDo (void)
 // The game's scale: the menu's PICTURE on HDMI, PIXELS on composite
 TEmuScale CEmuKernel::GameScale (void) const
 {
+	if (m_pMachine->picture_size != 0)	// RaspMetal
+	{
+		return !m_bTV ? EmuScaleFull43 : CRMVideo::IsInterlaced () ? EmuScaleTVFullI : EmuScaleTVFull;
+	}
 	if (!m_bTV && m_Scale == EmuScaleHW2 && m_nFrameScale == 0
 	    && m_State != StateGame)
 	{
@@ -1986,6 +2110,14 @@ TEmuScale CEmuKernel::GameScale (void) const
 // Next's 640), up to twice that
 TEmuGame CEmuKernel::Game (void) const
 {
+	if (m_pMachine->picture_size != 0)	// RaspMetal
+	{
+		int w = 0, h = 0;
+		m_pMachine->picture_size (&w, &h);
+		w = w < 1 ? 320 : w > m_pMachine->picture_max_w ? m_pMachine->picture_max_w : w;
+		h = h < 1 ? 240 : h > m_pMachine->picture_max_h ? m_pMachine->picture_max_h : h;
+		return {emu_framebuffer (), m_pMachine->pitch, w, h, s_Lut, true, 0, 0, false};
+	}
 	const int nMax = m_pMachine->half_pixels ? 2 * EMU_HALF_W : m_pMachine->rgb32 ? EMU_RGB_W : 352;	// the Next's 720
 	int nWidth = m_pMachine->screen_width != 0 ? m_pMachine->screen_width () : 0;
 	if (nWidth <= 0)
@@ -2016,7 +2148,7 @@ TEmuGame CEmuKernel::Game (void) const
 // (EmuTVWidth: the Master System's 256 pixels 640 and 512 samples; MetalNext's 320 pixels 640 both)
 boolean CEmuKernel::PixelsDiffer (void) const
 {
-	if (ScreenRows (m_pMachine) > EMU_SCREEN_H)
+	if (m_pMachine->picture_size != 0 || ScreenRows (m_pMachine) > EMU_SCREEN_H)	// one picture
 	{
 		return FALSE;		// the Next's 360 pixels 720 samples, SHARP's (GameScale)
 	}
@@ -2190,6 +2322,7 @@ void CEmuKernel::HandleKey (unsigned nKey)
 			m_nMenuSel = 0;
 			m_bControls = FALSE;		// RaspMetal: the rows first, never a CONTROLS page left open
 			ResetChoices ();		// the rows as set
+			m_nDisc = -1;
 			m_nStateChecked = -1;		// the state files looked for again (the link may have saved one)
 			m_Note.clear ();
 			m_Input.SetPadKeys (TRUE);
@@ -2366,7 +2499,7 @@ void CEmuKernel::BuildSettings (void)
 	// The order: the video's rows, the link. the first group is INPUT's;
 	// only the machine's own (BUTTONS), shown after rminputui's devices (the keyboards, the players)
 	// RaspMetal (the drafts): the machine's own rows, as its menu's (none of them MetalNext's)
-	if (m_pMachine->frame6 == 0)
+	if (m_pMachine->frame6 == 0 && m_pMachine->picture_size == 0)
 	{
 		Add (SetButtons, "BUTTONS", m_bInvert ? "INVERT" : "NORMAL", "swaps buttons 1 and 2", true, false, false);
 	}
@@ -2398,6 +2531,7 @@ void CEmuKernel::BuildSettings (void)
 		{
 			Add (SetCrop, "VIDEO CROP", s_CropLabel[m_nCrop], "", true, false, false);
 		}
+		if (!m_pMachine->tv_width)	// one picture (the Mega Drive's): no row, as in the menu
 		Add (SetPicture, "VIDEO SCALING", ScaleLabel (m_Scale), "image scaling mode", true, false, false);
 	}
 	// the machine's rate or the display's
@@ -2646,7 +2780,7 @@ void CEmuKernel::Redraw (void)
 		if (m_Note.empty () && m_nMenuSel < m_nRows)	//), else OUTPUT's note
 		{
 			const int nItem = m_RowItem[m_nMenuSel];
-			RowNote = nItem == MenuVideo ? VideoAsk () : nItem == MenuOutput ? OutputAsk () : std::string ();
+			RowNote = nItem == MenuVideo ? VideoAsk () : nItem == MenuOutput ? OutputAsk () : nItem == MenuDisc ? DiscAsk () : std::string ();
 			if (RowNote.empty () && nItem == MenuOutput) RowNote = OutputNote (true);
 			if (!RowNote.empty ()) M.pNote = RowNote.c_str ();
 		}
@@ -2866,6 +3000,16 @@ void CEmuKernel::UpdateFrameBuffer (void)
 		k = 1;
 		bArea = TRUE;
 	}
+	const boolean bPicture = bGame && m_pMachine->picture_size != 0 && !m_bHVSFailed;	// at its largest, once
+	if (bPicture)
+	{
+		if (m_nFrameScale == 1)
+		{
+			return;
+		}
+		k = 1;
+		bArea = TRUE;
+	}
 	if (k == m_nFrameScale && (k == 0 || (G.nHeight == m_nFrameRows && bArea == m_bHVSArea)))
 	{
 		return;
@@ -2907,6 +3051,16 @@ void CEmuKernel::UpdateFrameBuffer (void)
 			nY = 0;
 		}
 	}
+	if (bPicture)
+	{
+		nWidth = (unsigned) m_pMachine->picture_max_w;
+		nHeight = (unsigned) m_pMachine->picture_max_h;
+		nOutH = m_nFullH;
+		nOutW = m_nFullH * 4 / 3;
+		nX = ((m_nFullW - nOutW) / 2) & ~3U;
+		nY = 0;
+		m_nPictureW = m_nPictureH = m_nPictureOf[0] = m_nPictureOf[1] = 0;	// ResizePicture's at the first frame
+	}
 	m_bHVSArea = bArea;
 	m_nHVSOutX = nX;			// the Pi 5's SetFrameBuffer scales to them (0: HW 2X's, or none)
 	m_nHVSOutY = nY;
@@ -2944,12 +3098,42 @@ void CEmuKernel::UpdateFrameBuffer (void)
 	{
 		for (unsigned i = 0; i < 2; i++)
 		{
-			EmuDrawGame (m_Frame[i], G, EmuScaleFiltered, true);
+			EmuDrawGame (m_Frame[i], G, m_pMachine->picture_size != 0 ? EmuScaleFull43 : EmuScaleFiltered, true);
 		}
 	}
 	m_nBars = 2;
 	m_bDirty = TRUE;
 	m_nLastVSync = 0;		// the switch's own time is not late frames
+}
+
+// RaspMetal: the picture's size changes with the frame about to be shown: the HVS's words for it go out with the
+// flip; the frame's surfaces take its size (the OSD and the toast are placed by it)
+void CEmuKernel::ResizePicture (const TEmuGame &G, unsigned nBack)
+{
+#if RASPPI >= 5
+	const int nSize = G.nWidth << 16 | G.nHeight;
+	if (m_nPictureOf[nBack] != nSize && m_bPlane32)		// each page has a list of its own, this one not shown now
+	{
+		CRMVideo::SetPlane32 (nBack, m_Frame[nBack].pPixels, (unsigned) m_Frame[nBack].nPitch * 4, (unsigned) G.nWidth,
+				      (unsigned) G.nHeight, m_nHVSOutW, m_nHVSOutH, m_nHVSOutX, m_nHVSOutY, CRMVideo::PlaneArea);
+		m_nPictureOf[nBack] = nSize;
+	}
+#endif
+	if (G.nWidth == m_nPictureW && G.nHeight == m_nPictureH)
+	{
+		return;
+	}
+	m_nPictureW = G.nWidth;
+	m_nPictureH = G.nHeight;
+	m_pOsdImageFont = m_pToastImageFont = 0;	// drawn again for this size
+	for (unsigned i = 0; i < 2; i++)
+	{
+		m_Frame[i].nWidth = G.nWidth;
+		m_Frame[i].nHeight = G.nHeight;
+	}
+#if RASPPI <= 4
+	CRMVideo::ResizeHVSScale ((unsigned) G.nWidth, (unsigned) G.nHeight, m_nHVSOutX, m_nHVSOutY, m_nHVSOutW, m_nHVSOutH);
+#endif
 }
 
 void CEmuKernel::WaitFrame (void)
@@ -3184,8 +3368,17 @@ void CEmuKernel::StepVideo (int nDelta)
 {
 	if (m_bComposite)
 	{
+		const TRMVideoStandard Was = m_StandardPending;
 		m_StandardPending = CRMVideo::StepStandard (m_StandardPending, nDelta < 0 ? -1 : 1);
-		m_bInterlacedPending = FALSE;
+		// METALSTATION: its games draw 480 rows, so the four interlaced after the four progressive
+		if (m_pMachine->picture_size == 0)
+		{
+			m_bInterlacedPending = FALSE;
+		}
+		else if ((nDelta < 0 ? Was : m_StandardPending) == RMVideoPAL)		// round V's order, PAL its first
+		{
+			m_bInterlacedPending = !m_bInterlacedPending;
+		}
 	}
 	else
 	{
@@ -3295,7 +3488,7 @@ void CEmuKernel::OsdSecond (boolean bStart)
 				  (unsigned) ((m_nOsdBusySum / m_nOsdPasses * 100 + m_nPeriodUs / 2) / m_nPeriodUs));
 			snprintf (m_OsdValue[4], sizeof m_OsdValue[4], "%u%%", (m_nOsdBusyMax * 100 + m_nPeriodUs / 2) / m_nPeriodUs);
 		}
-		m_nOsdLate[m_nOsdLatePos++ % 10] = m_nLate - m_nOsdLate0;
+		m_nOsdLate[m_nOsdLatePos++ % 10] = m_nLate >= m_nOsdLate0 ? m_nLate - m_nOsdLate0 : 0;	// a game loaded: from 0 again
 		unsigned nLate = 0;
 		for (unsigned i = 0; i < 10; i++) nLate += m_nOsdLate[i];
 		snprintf (m_OsdValue[5], sizeof m_OsdValue[5], "%u", nLate);
@@ -3360,8 +3553,9 @@ void CEmuKernel::DrawToast (unsigned nBuffer)
 	}
 	const TRMSurface &F = m_Frame[nBuffer];
 	// the HVS's frame (the game's rows, its half pixels): the 8 x 8 font, each pixel twice across (the HVS scales it up)
-	const boolean bHalf = m_nFrameScale == 1 && m_pMachine->half_pixels;
-	const TRMFont &Font = bHalf ? vga8x8 : F.nHeight >= 1080 ? terminusbold32x16 : F.nHeight >= 700 ? terminusbold20x10
+	const boolean bSmall = m_nFrameScale == 1 && m_pMachine->picture_size != 0 && F.nHeight < 400;	// 240 rows, 256
+	const boolean bHalf = m_nFrameScale == 1 && (m_pMachine->half_pixels || (bSmall && F.nWidth >= 500));
+	const TRMFont &Font = bHalf || bSmall ? vga8x8 : F.nHeight >= 1080 ? terminusbold32x16 : F.nHeight >= 700 ? terminusbold20x10
 		: terminusbold16x8;
 	if (m_pToastImageFont != &Font)
 	{
@@ -3424,8 +3618,9 @@ void CEmuKernel::DrawOsd (unsigned nBuffer)
 	// HDMI: the box drawn into cached memory when its figures or its font change (each glyph pixel written straight into the
 	// page, Device memory, cost 1.4 ms a frame on the 4B), then its rows copied into the page at the same top-right place
 	const TRMSurface &F = m_Frame[nBuffer];
-	const boolean bHalf = m_nFrameScale == 1 && m_pMachine->half_pixels;	// as DrawToast
-	const TRMFont &Font = bHalf ? vga8x8 : F.nHeight >= 1080 ? terminusbold32x16 : F.nHeight >= 700 ? terminusbold20x10
+	const boolean bSmall = m_nFrameScale == 1 && m_pMachine->picture_size != 0 && F.nHeight < 400;	// 240 rows, 256
+	const boolean bHalf = m_nFrameScale == 1 && (m_pMachine->half_pixels || (bSmall && F.nWidth >= 500));	// as DrawToast
+	const TRMFont &Font = bHalf || bSmall ? vga8x8 : F.nHeight >= 1080 ? terminusbold32x16 : F.nHeight >= 700 ? terminusbold20x10
 		: terminusbold16x8;
 	if (m_pOsdImageFont != &Font)
 	{
@@ -3961,6 +4156,10 @@ void CEmuKernel::InfoPass (void)
 	}
 }
 
+#ifdef EMU_CATALOG_FILES
+unsigned EmuCatalogFiles (const char *pId, const char *pHeading, std::string &rSaid);	// emu_catfiles.cpp
+#endif
+
 #ifdef EMU_RMNET
 // RaspMetal: NETWORK in the outer screen, each pass: the host's poll (JOIN's scan), the clock redrawn each
 // second while it shows, typed characters for its field, the file server's jobs; the clock started without a link
@@ -3992,6 +4191,30 @@ void CEmuKernel::NetPass (void)
 		m_bDirty = TRUE;		// the jobs on NETWORK, the lists read again
 	}
 	TakeNetHost ();
+#ifdef EMU_CATALOG_FILES
+	// the machine's files the card lacks (METALSTATION's BIOS), from the catalog: once a boot, in the outer
+	// screen (never over a game), as soon as the network is up; no question asked
+	if (!m_bFilesTried && m_State == StatePicker && m_pMachine->files_wanted != 0 && m_Net.IsRunning ())
+	{
+		m_bFilesTried = TRUE;
+		const char *pHeading = m_pMachine->files_wanted ();
+		if (pHeading != 0)
+		{
+			std::string Said;
+			const unsigned nGot = EmuCatalogFiles (m_pMachine->id, pHeading, Said);
+			if (!Said.empty ())
+			{
+				m_Message = nGot > 0 && m_pMachine->files_done != 0 ? m_pMachine->files_done : Said;
+			}
+			if (nGot > 0)
+			{
+				g_Files.nChanges++;	// the outer screen reads the card again (a `missing` notice goes)
+			}
+			m_Input.ClearPressed ();
+			m_bDirty = TRUE;
+		}
+	}
+#endif
 	if (m_pLink == 0 && CRMClock::Get () == 0 && m_Net.IsRunning ())
 	{
 		new CRMClock (m_Net.GetNet ());	// the time without the link (standalone)
@@ -4283,7 +4506,7 @@ void CEmuKernel::DoRequest (void)
 			break;
 		}
 		const std::string File = Path (m_Games[m_nLoaded],
-					       std::string (".st").append (1, StateChar (m_nRequestArg)).c_str ());
+					       std::string (StateExt ()).append (1, StateChar (m_nRequestArg)).c_str ());
 		if (m_Request == RequestStateSave)
 		{
 			m_nRequestResult = m_pMachine->state_save (File.c_str ());

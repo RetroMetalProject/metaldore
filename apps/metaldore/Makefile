@@ -7,7 +7,8 @@
 # made it for us (vice-config/), VICE's platform half ours (machine/vice_arch.c, machine/arch/) and the glue
 # (machine/c64.c). The probe.
 
-COMPONENTS = rmlink rmfiles rmsettings rmapps rmui rmlook rmbrowse rminput rminputui rmvideo rmsound rmnet rmnetui emu_platform filecmd rmboot
+COMPONENTS = rmlink rmfiles rmsettings rmapps rmui rmlook rmbrowse rminput rminputui rmvideo rmsound rmnet rmnetui emu_platform filecmd rmboot \
+	     rmhttps rmunzip rmcatalog
 
 include ../../mk/circle-stdlib.mk
 include vice-sources.mk
@@ -37,7 +38,8 @@ C64OBJS	 = machine/c64.o machine/c64_outer.o machine/vice_arch.o machine/c64log.
 OBJS	= main.o $(C64OBJS) $(VICEOBJS) \
 	  emu_kernel.o rmfan.o emu_screens.o rmui.o rmlink.o rmsettings.o rmclock.o rmnet.o udpconnection.o rmnetui.o rmnetui_pi.o rmfileserver.o qrcodegen.o rmfiles.o rmapps.o rminput.o rmpadmap.o rmvideo.o \
 	  rmsound.o usbdevicefactory.o usbgamepadxboxone.o \
-	  emu_outer.o rminputui.o rminputui_pi.o emu_card.o emu_files.o rmlook.o rmlookvideo.o rmbrowse.o rmimage.o rmimagedevice.o fm.o fmscreen.o fmkeys.o fmhost.o
+	  emu_outer.o rminputui.o rminputui_pi.o emu_card.o emu_files.o rmlook.o rmlookvideo.o rmbrowse.o rmimage.o rmimagedevice.o fm.o fmscreen.o fmkeys.o fmhost.o \
+	  emu_catfiles.o rmcatalog.o rmhttps.o rmunzip.o dnsclient.o tcpconnection.o	# the ROMs from the catalog
 
 C_STANDARD = -std=gnu17
 
@@ -56,13 +58,14 @@ $(VICE)/resid/version.o $(VICE)/resid/version.d: CFLAGS += -DVERSION=\"1.0-pre2\
 EXTRAINCLUDE += -I$(RASPMETAL)/components/emu_platform/compat
 
 # rmnet and NETWORK, as the other emulators
-DEFINE	+= -DEMU_RMNET
+DEFINE	+= -DEMU_RMNET -DEMU_CATALOG_FILES	# the ROMs from the catalog
 EXTRALIBS = $(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a $(CIRCLEHOME)/addon/wlan/libwlan.a \
 	    $(CIRCLEHOME)/lib/sound/libsound.a
 
 EXTRACLEAN = machine/*.o machine/*.d $(VICEOBJS) $(VICEOBJS:.o=.d) $(VICEALL) $(VICEALL:.o=.d)
 
 include $(CIRCLEHOME)/Rules.mk
+include ../../mk/mbedtls.mk
 include ../../mk/circle-stdlib-end.mk
 
 # reSID's C++ files are .cc, which Circle's rules don't know

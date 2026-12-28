@@ -6,11 +6,12 @@ the apps of a RETROMETAL card, whose [launcher](https://github.com/RetroMetalPro
 from the project's signed [catalog](https://github.com/RetroMetalProject/catalog). Your games (`.prg`, `.d64`, `.t64`,
 `.g64`, `.crt`, `.tap`, `.p00`) go anywhere on the card.
 
-**The ROMs are yours:** the C64's ROMs are Commodore's and don't come with MetalDore. Put `kernal`, `basic`, `chargen`
-and `d1541II` (VICE's names) in the card's `C64/ROMS/`; until they are there, MetalDore says so. Commodore and
+**The ROMs:** the C64's ROMs are Commodore's and don't come inside MetalDore. With a network it downloads them at its
+first start; without one, put `kernal`, `basic`, `chargen` and `d1541II` (VICE's names) in the card's `C64/ROMS/`; until
+they are there, MetalDore says so. Commodore and
 Commodore 64 are trademarks of their owners; MetalDore is not affiliated with them.
 
-This is the source of MetalDore 0.5.0.2 beta (build `bfa98df8`, shown in its ABOUT).
+This is the source of MetalDore 0.5.0.3 beta (build `1443313d`, shown in its ABOUT).
 
 MetalDore is free software under the GNU General Public License, version 3 or (at your option) any later version
 (`COPYING`). The parts that are other people's, and their licences, are listed in `LICENSES.md`; `NOTICE` dates our
@@ -23,7 +24,7 @@ On Linux, with:
 - the Arm GNU Toolchain 15.2.Rel1 for `aarch64-none-elf` (from developer.arm.com), in
   `~/opt/arm-gnu-toolchain-15.2.rel1-x86_64-aarch64-none-elf` or wherever `TOOLCHAIN` says;
 - `make`, `patch` and `python3`;
-- the submodules in `third_party/`: circle-stdlib, Circle, circle-newlib and Circle's hostap, unmodified forks of
+- the submodules in `third_party/`: circle-stdlib, Circle, circle-newlib, Circle's hostap and Mbed TLS, unmodified forks of
   those projects at the commits `third_party.txt` names. In a clone:
 
 ```
@@ -42,7 +43,7 @@ for the Raspberry Pi 4 Model B and 400 and `kernel_2712.img` for the Raspberry P
 Pi 4's start code (Circle's `boot/armstub`). `release.py` packs them into `out/release/`, one zip for every model as
 the catalog offers it (MetalDore's folder on a RETROMETAL card, `APPS/metaldore/`), with `SHA256SUMS`.
 
-**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.0.2-beta`), in these steps and publishes the
+**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.0.3-beta`), in these steps and publishes the
 zip. Built with the same toolchain, in any folder without spaces in its path, the kernels are byte-identical to the
 release's.
 
@@ -53,6 +54,8 @@ release's.
   configuration (`vice-config/`, `vice-sources.mk`): the cycle-exact x64sc on the Pi 4 and 5, the fast x64 on the Pi 3;
 - `components/emu_platform/`: the platform under it, shared with the other emulators: the screens and menus
   (`emu_outer.cpp`), FILES (`emu_files.cpp`), video, sound, input, the card;
+- `components/rmcatalog/`, `components/rmhttps/`: the signed catalog read and the C64's ROMs downloaded from the addresses it lists (HTTPS on
+  Mbed TLS; `emu_catfiles.cpp` in the platform asks for them);
 - `components/filecmd/`: File Commander;
 - the other `components/rm*/`: the link, the card's files and images, settings, input, video modes, sound, drawing, the
   network and its file server (`rmnetui/`; its browser page in `rmnetui/web/`, made into a header by `tools/web2c.py`);
@@ -83,6 +86,7 @@ MetalDore stands on other people's work. Thank you.
 - [QR Code generator](https://github.com/nayuki/QR-Code-generator), by Project Nayuki: the file server's QR code.
 - The [Raspberry Pi firmware](https://github.com/raspberrypi/firmware) and its device trees (built from
   [Raspberry Pi's Linux](https://github.com/raspberrypi/linux)), by Raspberry Pi Ltd, which the release's zip carries.
+- [Mbed TLS](https://github.com/Mbed-TLS/mbedtls), by the Mbed TLS contributors (Trusted Firmware): HTTPS.
 
 ## About this repository
 

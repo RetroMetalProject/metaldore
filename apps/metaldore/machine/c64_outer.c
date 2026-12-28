@@ -26,8 +26,8 @@ static const emu_controls_page_t s_Controls[] = {{"KEYBOARD", s_Keyboard}, {"PAD
 static const char *const s_Roms[] = {"kernal", "basic", "chargen", "d1541II", 0};
 static const emu_notice_t s_NoRoms = {
 	"NO C64 ROMS",
-	"The C64's ROMs are Commodore's: they don't come with METALDORE.",
-	"Put kernal, basic, chargen and d1541II in C64/ROMS",
+	"With a network they download by themselves: see NETWORK.",
+	"Or put kernal, basic, chargen and d1541II in C64/ROMS",
 	"From a PC, or over the network (NETWORK)."};
 
 static const emu_notice_t *missing(void)
@@ -52,8 +52,8 @@ const emu_outer_t c64_outer = {
 				   RMLOOK_RGB (0x8C, 0xC6, 0x3F), RMLOOK_RGB (0x4A, 0xA0, 0xE0)}},
 	1, {{"GAMES", s_Exts, "C64", "No games here."}},
 	{"Commodore machines for the Raspberry Pi: the Commodore 64",
-	 "Built on Circle (Rene Stange) and circle-stdlib (Stephan M\xFChlstrasser); VICE 3.3 (the VICE team) as BMC64 "
+	 "Built on Circle (Rene Stange), circle-stdlib (Stephan M\xFChlstrasser) and Mbed TLS; VICE 3.3 (the VICE team) as BMC64 "
 	 "carries it (Randy Rossi).",
-	 "The ROMs are yours, in C64/ROMS. Not affiliated with Commodore.", 0},
+	 "Put your games in the C64/ folder, the ROMs in C64/ROMS/. Not affiliated with Commodore.", 0},
 	2, s_Controls,
 	"MetalDore", METALDORE_VERSION, "https://github.com/RetroMetalProject/metaldore", missing};

@@ -1,13 +1,13 @@
 # Licences
 
-MetalDore 0.5.0.3 beta, build 1443313d. Everything here not listed below is MetalDore's own: **GPL-3.0-or-later**,
+MetalDore 0.5.0.4 beta, build 3c67d027. Everything here not listed below is MetalDore's own: **GPL-3.0-or-later**,
 Copyright (c) 2026 David Crespo Tascón (`COPYING`).
 
 | Path | Licence | Notes |
 |---|---|---|
 | `apps/metaldore/third_party/vice/` | GPL-2.0-or-later (VICE's files: "version 2 of the License, or (at your option) any later version"; `COPYING`), reSID's the same (`src/resid/`); BMC64's changes to them GPL-3.0 (`LICENSE-BMC64`, BMC64's `LICENSE`) | VICE 3.3 as BMC64 carries it (`third_party/vice-3.3` of github.com/randyrossi/bmc64 at `06bd13d`, v5.7.0), by the VICE team with Randy Rossi's Raspberry Pi changes (`RASPI_COMPILE`); only the files the C64 builds from, unmodified; with VICE's `README` and `AUTHORS`. No ROMs |
 | `apps/metaldore/vice-config/` | GPL-2.0-or-later (made from VICE's `config.h.in` and contributors list, reSID's `siddefs.h.in`) | `config.h` as VICE 3.3's configure wrote it with BMC64's options (one change marked `RASPMETAL`), `siddefs.h` as reSID's configure would write it, `infocontrib.h` as VICE's build makes it |
-| `components/rmui/fonts/` | Public domain | Made by `tools/psf2c.py` from console-setup's Terminus Bold and VGA fonts ("All console fonts are public domain by nature") |
+| `components/rmui/fonts/` | Public domain | Made by `tools/psf2c.py` from console-setup's Terminus Bold and VGA fonts ("All console fonts are public domain by nature"), and `fixed5x7.h` by `tools/pcf2c.py` from X11's font-misc-misc ("Public domain font.  Share and enjoy."), its zero our own |
 | `components/rmnetui/web/*.woff2` | Public domain | The file server's page's web fonts, made from the Terminus fonts above |
 | `components/rmnetui/qrcodegen.c`, `qrcodegen.h` | MIT | Project Nayuki's QR Code generator library (github.com/nayuki/QR-Code-generator, `v1.8.0`), unchanged; its notice in each file |
 | `components/rmnet/rmnet.cpp`'s `brcmf_*_le` structures | ISC (Broadcom Corporation, 2012; the notice is in the file) | The Wi-Fi chip's scan results, as Circle's `driver_circle.cpp` declares them |

@@ -7,6 +7,6 @@
 #ifndef RM_METALDORE_VERSION_H
 #define RM_METALDORE_VERSION_H
 
-#define METALDORE_VERSION	"0.5.0.3 beta"
+#define METALDORE_VERSION	"0.5.0.4 beta"
 
 #endif

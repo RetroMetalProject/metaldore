@@ -36,7 +36,7 @@ C64OBJS	 = machine/c64.o machine/c64_outer.o machine/vice_arch.o machine/c64log.
 	   machine/cothread_switch.o
 
 OBJS	= main.o $(C64OBJS) $(VICEOBJS) \
-	  emu_kernel.o rmfan.o emu_screens.o rmui.o rmlink.o rmsettings.o rmclock.o rmnet.o udpconnection.o rmnetui.o rmnetui_pi.o rmfileserver.o qrcodegen.o rmfiles.o rmapps.o rminput.o rmpadmap.o rmvideo.o \
+	  emu_kernel.o rmfan.o rmsplash.o rmsplashdraw.o emu_screens.o emu_states.o rmui.o rmlink.o rmsettings.o rmclock.o rmnet.o udpconnection.o rmnetui.o rmnetui_pi.o rmfileserver.o qrcodegen.o rmfiles.o rmapps.o rminput.o rmpadmap.o rmvideo.o \
 	  rmsound.o usbdevicefactory.o usbgamepadxboxone.o \
 	  emu_outer.o rminputui.o rminputui_pi.o emu_card.o emu_files.o rmlook.o rmlookvideo.o rmbrowse.o rmimage.o rmimagedevice.o fm.o fmscreen.o fmkeys.o fmhost.o \
 	  emu_catfiles.o rmcatalog.o rmhttps.o rmunzip.o dnsclient.o tcpconnection.o	# the ROMs from the catalog

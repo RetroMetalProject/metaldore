@@ -529,25 +529,40 @@ static void snap_ours(uint8_t out[SNAP_OURS])
     memcpy(out + SNAP_NAME_LEN + 6, C64_CORE, sizeof C64_CORE - 1);
 }
 
-static int state_save(const char *path)
+// VICE writes and reads a snapshot by its file's name: one of ours between it and the platform's file
+#define SNAP_FILE "C64/state.tmp"
+
+static int state_write(void)
 {
     const unsigned t0 = c64_micros();
-    if (snapshot_run(path, true) != 0) {
+    if (snapshot_run(SNAP_FILE, true) != 0) {
+        remove(SNAP_FILE);
         c64_log("state not saved: %s", s_snap_path);
         return -1;
     }
     uint8_t ours[SNAP_OURS];
     snap_ours(ours);
     FILE *f = fopen(s_snap_path, "ab");
-    const bool ok = f != NULL && fwrite(ours, 1, SNAP_OURS, f) == SNAP_OURS;
+    bool ok = f != NULL && fwrite(ours, 1, SNAP_OURS, f) == SNAP_OURS;
     if (f != NULL) {
-        fclose(f);
+        ok = fclose(f) == 0 && ok;
     }
+    ok = ok && emu_state_out_file(SNAP_FILE);
+    remove(SNAP_FILE);
     c64_log("state saved: %s (%s, %u ms)", s_snap_path, C64_CORE, (c64_micros() - t0) / 1000);
     return ok ? 0 : -1;
 }
 
-static int state_load(const char *path)
+static int state_from(const char *path);
+
+static int state_read(size_t n)
+{
+    const int r = emu_state_in_file(SNAP_FILE, n) ? state_from(SNAP_FILE) : -1;
+    remove(SNAP_FILE);
+    return r;
+}
+
+static int state_from(const char *path)
 {
     char full[512];
     snprintf(full, sizeof full, "%s%s", path[0] == '/' ? "" : "/", path);
@@ -564,6 +579,7 @@ static int state_load(const char *path)
     }
     if (memcmp(tail, ours, SNAP_OURS) != 0) {
         c64_log("state: %s is %.16s's, this is %s", full, (const char *)tail + SNAP_NAME_LEN + 6, C64_CORE);
+        emu_state_why(strcmp(C64_CORE, "x64") == 0 ? "saved on a Pi 4 or 5, this is a Pi 3" : "saved on a Pi 3, this isn't one");
         return -1;
     }
     autostart_reset();                  // a state over a game still starting: VICE's typing stops
@@ -631,8 +647,8 @@ const emu_machine_t C64_MACHINE = {
     .keyboard_own = true,               // the C64's own keyboard: every key to its matrix
     .esc_own = true,                    // Esc is RUN/STOP; F12 (or a pad's Home) the menu
     .menu_caps = menu_caps,
-    .state_save = state_save,
-    .state_load = state_load,
+    .state_write = state_write,
+    .state_read = state_read,
     .stat = stat,
     .crop_rows = 240,                   // 720p and 1080p: the middle 240 of the 272
     .more_settings = s_rows,            // JOYSTICK SWAP

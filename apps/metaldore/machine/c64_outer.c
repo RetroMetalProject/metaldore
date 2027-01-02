@@ -56,4 +56,4 @@ const emu_outer_t c64_outer = {
 	 "carries it (Randy Rossi).",
 	 "Put your games in the C64/ folder, the ROMs in C64/ROMS/. Not affiliated with Commodore.", 0},
 	2, s_Controls,
-	"MetalDore", METALDORE_VERSION, "https://github.com/RetroMetalProject/metaldore", missing};
+	"MetalDore", METALDORE_VERSION, "https://github.com/RetroMetalProject/metaldore", missing, 0, 0, "metaldore"};

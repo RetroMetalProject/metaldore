@@ -19,7 +19,7 @@
 
 <main id="top">
 <h1 class="title">METALDORE</h1>
-<p class="lead">Commodore 64 emulator for the Raspberry Pi · version 0.5.0.4 beta</p>
+<p class="lead">Commodore 64 emulator for the Raspberry Pi · version 0.5.2 beta</p>
 
 <nav class="toc">
 <ol>
@@ -198,8 +198,10 @@ it. <kbd>↑</kbd> <kbd>↓</kbd> choose a row, <kbd>←</kbd> <kbd>→</kbd> ch
 <table class="keys">
   <tr><th>Row</th><th></th></tr>
   <tr><td>CONTINUE</td><td>back to the game</td></tr>
-  <tr><td>SAVE STATE</td><td>saves the C64 in a slot (7.1)</td></tr>
-  <tr><td>LOAD STATE</td><td>loads it back (7.1)</td></tr>
+  <tr><td>SAVE STATES</td><td>the game's saved states (7.1)</td></tr>
+  <tr><td>CONTROLS</td><td>the keys and the pads on the screen, in two pages, KEYBOARD and PADS (<kbd>←</kbd>
+  <kbd>→</kbd>)</td></tr>
+  <tr><td>RESET</td><td>resets the C64: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
   <tr><td>VIDEO CROP</td><td>how many of the picture's lines show, on HDMI at 720p and 1080p (8.1)</td></tr>
   <tr><td>VIDEO SCALING</td><td>how the picture is scaled to the display, on HDMI at 720p and 1080p (8.1)</td></tr>
   <tr><td>TIMING</td><td>MACHINE: the C64's true speed and sound, but on a 60 Hz display the movement may judder.
@@ -211,19 +213,25 @@ it. <kbd>↑</kbd> <kbd>↓</kbd> choose a row, <kbd>←</kbd> <kbd>→</kbd> ch
   <tr><td>BUTTONS</td><td>NORMAL or INVERT: swaps a pad's buttons 1 and 2</td></tr>
   <tr><td>JOYSTICK SWAP</td><td><code>NO</code> or <code>1 ↔ 2</code>: the pads' ports the other way round, for this
   game (6.2)</td></tr>
-  <tr><td>RESET</td><td>resets the C64: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
-  <tr><td>CONTROLS</td><td>the keys and the pads on the screen, in two pages, KEYBOARD and PADS (<kbd>←</kbd>
-  <kbd>→</kbd>)</td></tr>
   <tr><td>EXIT TO MENU</td><td>back to the outer screen: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
   <tr><td>EXIT TO LAUNCHER</td><td>back to the launcher: <kbd>ENTER</kbd>, then <kbd>ENTER</kbd> again</td></tr>
 </table>
 
 <h3>7.1 States</h3>
-<p>A state is the whole C64, and its disk drive, saved at a moment of the game. There are 35 slots, 1 to 9 and A to Z:
-on SAVE STATE, <kbd>←</kbd> <kbd>→</kbd> choose the slot, <kbd>ENTER</kbd> saves. The row says SAVED when the slot
-holds one. LOAD STATE, in the same slot, brings it back. GAMES shows how many states a game has (1 SAVE).</p>
-<p>A state is a file beside the game: <code>name.st1</code>, <code>name.st2</code> and so on. A state saved on a Pi 3
-doesn't load on a Pi 4, 400 or 5, nor the other way round: they run different C64s (section 2).</p>
+<p>A state is the whole C64, and its disk drive, saved at any moment of the game. SAVE STATES, in the menu, shows the game's states, each with its
+picture and how long you had played. Save as many as you like; GAMES shows how many a game has.</p>
+<figure><img src="images/states.png" alt="SAVE STATES" width="1280" height="720">
+<figcaption>SAVE STATES: the first picture saves the game as it is now; the others are its states, the newest first.</figcaption></figure>
+<ul>
+  <li><b>Save:</b> <kbd>ENTER</kbd> on the first picture, SAVE STATE.</li>
+  <li><b>Load:</b> <kbd>ENTER</kbd> on a state.</li>
+  <li><b>UNDO LOAD</b> is your game as it was before the last load, in case you loaded by mistake. It stays until you save again.</li>
+  <li><b>Delete:</b> <kbd>D</kbd> twice on a state. On a pad, its top button (Y on an Xbox pad) twice.</li>
+  <li><b>States from before version 0.5.2:</b> <kbd>M</kbd>, or a pad's left button (X on an Xbox pad), brings in the ones this game has.</li>
+  <li>What the game writes on its disk is not in the state: it stays on the disk.</li>
+  <li>A state saved on a Pi 3 doesn't load on a Pi 4, 400 or 5, nor the other way round: they run different C64s (section 2).</li>
+</ul>
+<p>The states are in the folder <code>.rmpsaves</code>, beside the game, and go by its name: a game you rename or move loses them.</p>
 
 <h2 id="settings"><span class="n">8.</span> SETTINGS and ABOUT</h2>
 <p>MetalDore's SETTINGS has the launcher's video rows, VIDEO OUTPUT and VIDEO MODE
@@ -319,7 +327,7 @@ carries.</p>
 <p>The C64's ROMs are Commodore's, and don't come with MetalDore. Commodore and Commodore 64 are trademarks of their
 owners; MetalDore is not affiliated with them. Raspberry Pi is a trademark of Raspberry Pi Ltd.</p>
 
-<footer>MetalDore 0.5.0.4 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
+<footer>MetalDore 0.5.2 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
 </main>
 </body>
 </html>

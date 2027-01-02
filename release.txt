@@ -5,15 +5,15 @@
 # version: the catalog's; build: its ID, as ABOUT shows it; tag: the release's, which the workflow checks
 # channel: the catalog's (the third number even, stable; odd, test)
 id metaldore
-version 0.5.0.4-beta
-build 3c67d027
-tag v0.5.0.4-beta
+version 0.5.2-beta
+build d87e51d5
+tag v0.5.2-beta
 channel stable
 licence GPL-3.0-or-later
 source https://github.com/RetroMetalProject/metaldore
 firmware 0641c5bf25d185d5bf25d8dcafd1da6dc8fdbf68
 
-zip metaldore-0.5.0.4-beta.zip pi3,pi4,pi5
+zip metaldore-0.5.2-beta.zip pi3,pi4,pi5
 keep cmdline.txt
 keep video.txt
 file APPS/metaldore/COPYING card/COPYING 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
@@ -30,8 +30,8 @@ file APPS/metaldore/bcm2712-rpi-cm5l-cm5io.dtb firmware/bcm2712-rpi-cm5l-cm5io.d
 file APPS/metaldore/bcm2712d0-rpi-5-b.dtb firmware/bcm2712d0-rpi-5-b.dtb 9003c3b6243a0fa0b19b30ac6cae7e9f5fe8dc93d9342064a2623f4916040abd
 file APPS/metaldore/cmdline.txt card/cmdline.txt e4c5a5c01e5ea86a69a8fa0d2d5f1989607e8fcb31b8c10c8bce86269b24e76a
 file APPS/metaldore/info.txt card/info.txt 738aa05068cdee5d0080b35cd9becdfb5ba7fbe653754a88ad88c9ae75fbada6
-file APPS/metaldore/kernel8-rpi4.img out/kernel8-rpi4.img 3f1cd8a14e9ce8e7ea799ba238943e47d727021e214963b2c293b6e7bfada476
-file APPS/metaldore/kernel8.img out/kernel8.img 30268105ddc91dc56168b04c626915c5e15146cf2a9dd032bdee063c13167fb7
-file APPS/metaldore/kernel_2712.img out/kernel_2712.img ebeab69bb0935e1e86741645ef9d2884435146900dc2c51e533e582ddf262084
+file APPS/metaldore/kernel8-rpi4.img out/kernel8-rpi4.img d812eb5f62c2622e3d8348c41c314571527c137d260a5bebab8def87fbe31dfb
+file APPS/metaldore/kernel8.img out/kernel8.img feef15668bb58f7dac090a46ab31d37d7a342d8a99093b212f7c5b08c9a11d97
+file APPS/metaldore/kernel_2712.img out/kernel_2712.img 0a986ffb76c001c26df0de2335a337a73c7e719eb7a9c04d5cde25734c79bb93
 file APPS/metaldore/overlays/bcm2712d0.dtbo firmware/overlays/bcm2712d0.dtbo b73210c9256ff4b4963365f9acc49c0f7449f17eeddf21355e23dd011da899ec
 file APPS/metaldore/video.txt card/video.txt 17b76a280cac5b9ce2c582775f2120db7d17efafe301c3e40d3a29d898bff8b3
